@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#204b3c">
+  <meta name="description" content="Open, fill and sign PDFs on your device with Paperseal.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch.png">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/editor.css">
+  <link rel="stylesheet" href="./src/signature.css">
+  <title>Paperseal — PDF workspace</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 4.5h10.5L24 9v17.5H9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 4.5v5h5M5.8 9v20h14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 22c4-3 8-9.3 6-9.1-2.6.2-4.8 10.1-1.5 7.2 2.8-2.4 2.1 1.7 5.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span>Paperseal</span></div>
+    <span class="brand-divider"></span><span class="workspace-title">PDF workspace</span>
+    <div class="header-actions">
+      <button id="open" class="btn secondary" type="button"><span data-icon="folder"></span><span>Open PDF</span></button>
+      <button id="export" class="btn primary" type="button" disabled><span data-icon="download"></span><span>Export PDF</span></button>
+    </div>
+    <input id="file-picker" type="file" accept=".pdf,application/pdf" hidden>
+  </header>
+  <main class="app-layout">
+    <aside class="sidebar" aria-label="Editing tools and page thumbnails">
+      <div class="tool-section">
+        <h1>Fill &amp; sign</h1>
+        <div class="tool-list" role="group" aria-label="Editing tools">
+          <button type="button" class="tool active" data-tool="select" aria-pressed="true"><span data-icon="cursor"></span><span>Select</span><kbd>V</kbd></button>
+          <button type="button" class="tool" data-tool="text" aria-pressed="false"><span data-icon="type"></span><span>Add text</span><kbd>T</kbd></button>
+          <button type="button" class="tool" data-tool="check" aria-pressed="false"><span data-icon="check-square"></span><span>Checkmark</span><kbd>C</kbd></button>
+          <button type="button" class="tool" data-tool="signature" aria-pressed="false"><span data-icon="signature"></span><span>Signature</span><kbd>S</kbd></button>
+        </div>
+      </div>
+      <section class="page-section">
+        <div class="section-heading"><h2>Pages</h2><span id="pages-total" class="count">0</span></div>
+        <div class="thumbnails" id="thumbnails"></div>
+        <button type="button" class="more-pages" id="more-pages" hidden>Show more pages</button>
+      </section>
+      <div class="sidebar-foot"><span data-icon="shield"></span><span>Files stay on this device</span></div>
+    </aside>
+    <section class="document-area" aria-label="PDF workspace">
+      <header class="docbar">
+        <div class="file-symbol" data-icon="file"></div>
+        <div class="doc-details"><h2 id="filename">Opening document…</h2><p id="file-info" aria-live="polite"></p></div>
+        <div class="doc-actions" role="group" aria-label="Edit history">
+          <button class="icon-btn" type="button" id="undo" title="Undo (Ctrl or ⌘ Z)" aria-label="Undo" disabled><span data-icon="undo"></span></button>
+          <button class="icon-btn" type="button" id="redo" title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo" disabled><span data-icon="redo"></span></button>
+          <span class="compact-divider"></span>
+          <button class="icon-btn" type="button" id="help" title="Help and keyboard shortcuts" aria-label="Help and keyboard shortcuts"><span data-icon="help"></span></button>
+        </div>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div class="desk">
+        <div id="viewer" aria-label="Document page"></div>
+        <div class="empty" id="empty" hidden><span data-icon="file"></span><h2>Open a PDF</h2><p>Choose a file or drop it into this workspace.</p><button type="button" id="empty-open" class="btn primary">Choose PDF</button></div>
+        <div class="drop-zone" id="drop-zone" hidden><span data-icon="folder"></span><strong>Drop PDF to open</strong></div>
+      </div>
+      <footer class="viewbar">
+        <div class="page-controls">
+          <button type="button" class="icon-btn" id="previous" aria-label="Previous page" title="Previous page"><span data-icon="left"></span></button>
+          <label class="page-label" for="page-number">Page</label><input id="page-number" type="text" inputmode="numeric" aria-label="Page number" value="1"><span id="page-limit">of 1</span>
+          <button type="button" class="icon-btn" id="next" aria-label="Next page" title="Next page"><span data-icon="right"></span></button>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out" title="Zoom out"><span data-icon="minus"></span></button>
+          <output id="zoom-label" aria-label="Zoom level">100%</output>
+          <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in"><span data-icon="plus"></span></button>
+          <span class="compact-divider"></span>
+          <button type="button" class="icon-btn" id="fit" aria-label="Fit page width" title="Fit page width"><span data-icon="fit"></span></button>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <dialog id="help-dialog" class="help-dialog">
+    <form method="dialog"><button type="submit" class="icon-btn close-help" aria-label="Close help"><span data-icon="close"></span></button></form>
+    <h2>Using Paperseal</h2>
+    <p>Open a PDF or practise with the sample. Select an existing field to fill it, or choose a tool and tap the page to place a mark. Select a mark to adjust it.</p>
+    <h3>Save your changes</h3><p>Choose <strong>Export PDF</strong> to save a new copy. Closing this workspace clears the open document and its editing history.</p>
+    <h3>Install on your device</h3><p>On iPhone, open in Safari and use Share → Add to Home Screen. On Android, Windows or macOS, use your browser’s install option. On recent macOS, Safari also offers File → Add to Dock.</p>
+    <h3>Keyboard shortcuts</h3><dl><div><dt>Open / export</dt><dd>Ctrl or ⌘ + O / S</dd></div><div><dt>Undo / redo</dt><dd>Ctrl or ⌘ + Z / Shift + Z</dd></div><div><dt>Select / text / check / sign</dt><dd>V / T / C / S</dd></div></dl>
+  </dialog>
+  <dialog id="password-dialog" class="help-dialog"><form id="password-form"><h2>Password required</h2><label for="pdf-password">Document password</label><input type="password" id="pdf-password" autocomplete="off" required><div class="dialog-actions"><button class="btn secondary" type="button" id="cancel-password">Cancel</button><button class="btn primary" type="submit">Unlock PDF</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript to open and edit PDFs in Paperseal.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
